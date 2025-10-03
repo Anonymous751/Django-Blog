@@ -1,0 +1,111 @@
+{% load static tailwind_tags %}
+<!DOCTYPE html>
+<html lang="en" class="transition-colors duration-500">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Django-Tailwind{% endblock %}</title>
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+      tailwind.config = { darkMode: 'class' };
+    </script>
+
+    <style>
+        /* WiFi Loader CSS omitted for brevity; keep your existing CSS here */
+
+        /* Smooth transition for all text colors */
+        body, h1, h2, h3, h4, h5, h6, p, a, section, button, svg {
+            transition: color 0.5s, background-color 0.5s, border-color 0.5s;
+        }
+    </style>
+</head>
+<body class="font-raleway bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-500">
+
+<!-- Navbar -->
+<nav class="bg-white dark:bg-gray-800 shadow-md px-6 py-4 flex justify-between items-center transition-colors duration-500">
+    <div class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">MySite</div>
+    <div class="flex items-center gap-4">
+        <a href="{% url 'base' %}" class="hover:text-indigo-600 dark:hover:text-indigo-300 transition-colors duration-500">Home</a>
+        <a href="{% url 'login' %}" class="hover:text-indigo-600 dark:hover:text-indigo-300 transition-colors duration-500">Login</a>
+
+        <!-- Theme Toggle with Sun/Moon -->
+        <button id="theme-toggle" class="p-2 rounded-lg bg-gray-200 dark:bg-gray-700">
+  <i class="fas fa-sun block dark:hidden"></i>
+  <i class="fas fa-moon hidden dark:block"></i>
+</button>
+    </div>
+</nav>
+
+<!-- Main Content -->
+<main class="max-w-6xl mx-auto p-6 space-y-6">
+    {% block content %}
+    <div class="shadow-2xl space-y-5 p-6 rounded-xl bg-white dark:bg-gray-800 transition-colors duration-500">
+        <h1 class="text-4xl font-bold text-indigo-600 dark:text-indigo-400">This is a heading</h1>
+        <p class="p-4 border-4 border-gray-200 dark:border-gray-600 text-center text-5xl font-bold">
+            This is Django-Tailwind Base1 Template
+        </p>
+        <section class="bg-green-700 dark:bg-green-600 p-4 rounded-md text-white transition-colors duration-500">
+            Lorem Ipsum is simply dummy text of the printing and typesetting industry...
+        </section>
+
+        <!-- WiFi Loader -->
+        <div id="wifi-loader" class="mx-auto">
+            <!-- SVGs omitted for brevity -->
+        </div>
+
+        <!-- Login Button -->
+        <a href="{% url 'login' %}">
+            <button type="button" class="relative z-10 px-6 py-2 overflow-hidden border-2 border-gray-50 rounded-full text-gray-800 font-semibold group bg-gray-50 shadow-xl hover:text-gray-50 transition-all duration-500 dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600">
+                Login Form
+                <span class="absolute inset-0 bg-emerald-500 scale-x-0 group-hover:scale-x-100 transform origin-left transition-transform duration-500 rounded-full -z-10"></span>
+                <svg class="w-6 h-6 ml-2 inline-block group-hover:rotate-90 transition-transform duration-500" fill="currentColor" viewBox="0 0 16 19">
+                    <path d="M7 18C7 18.5523 7.44772 19 8 19C8.55228 19 9 18.5523 9 18H7ZM8.70711 0.292893C8.31658 -0.0976311 7.68342 -0.0976311 7.29289 0.292893L0.928932 6.65685C0.538408 7.04738 0.538408 7.68054 0.928932 8.07107C1.31946 8.46159 1.95262 8.46159 2.34315 8.07107L8 2.41421L13.6569 8.07107C14.0474 8.46159 14.6805 8.46159 15.0711 8.07107C15.4616 7.68054 15.4616 7.04738 15.0711 6.65685L8.70711 0.292893ZM9 18L9 1H7L7 18H9Z"></path>
+                </svg>
+            </button>
+        </a>
+    </div>
+    {% endblock %}
+</main>
+
+<!-- Dark Mode Toggle Script -->
+<script>
+   const toggleBtn = document.getElementById('theme-toggle');
+const darkClass = 'dark';
+
+// Load saved theme
+if (localStorage.getItem('theme') === 'dark') {
+    document.documentElement.classList.add(darkClass);
+}
+
+// Toggle on click
+toggleBtn.addEventListener('click', () => {
+    document.documentElement.classList.toggle(darkClass);
+    localStorage.setItem(
+        'theme',
+        document.documentElement.classList.contains(darkClass) ? 'dark' : 'light'
+    );
+});
+
+    // Load saved theme
+    if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.classList.add(darkClass);
+    }
+    updateIcon();
+
+    // Toggle on click
+    toggleBtn.addEventListener('click', () => {
+        document.documentElement.classList.toggle(darkClass);
+        localStorage.setItem(
+            'theme',
+            document.documentElement.classList.contains(darkClass) ? 'dark' : 'light'
+        );
+        updateIcon();
+    });
+</script>
+
+</body>
+</html>

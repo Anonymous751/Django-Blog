@@ -1,0 +1,90 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = { darkMode: "class" };
+    </script>
+  </head>
+  <body
+    class="bg-gray-100 dark:bg-gray-900 min-h-screen transition-colors duration-500"
+  >
+    <!-- Navbar -->
+    <nav
+      class="bg-white dark:bg-gray-800 shadow-md p-4 flex justify-between items-center"
+    >
+      <h1 class="text-xl font-bold text-gray-800 dark:text-gray-100">
+        My Dashboard
+      </h1>
+      <div class="flex gap-4 items-center">
+        <span class="text-gray-700 dark:text-gray-300"
+          >Hi, {{ request.user.email }}</span
+        >
+        <form action="{% url 'logout' %}" method="POST">
+          {% csrf_token %}
+          <button
+            type="submit"
+            class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded"
+          >
+            Logout
+          </button>
+        </form>
+        <button
+          id="theme-toggle"
+          class="px-4 py-2 border rounded-lg text-sm bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100"
+        >
+          Toggle Dark
+        </button>
+      </div>
+    </nav>
+
+    <!-- Content -->
+    <main class="p-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Card Example -->
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+          <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-100">
+            Profile
+          </h2>
+          <p class="text-gray-600 dark:text-gray-300 mt-2">
+            Welcome,
+            <span class="font-bold">{{ request.user.username }}</span>!<br />
+            Your email: <span class="font-mono">{{ request.user.email }}</span>
+          </p>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+          <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-100">
+            Statistics
+          </h2>
+          <p class="text-gray-600 dark:text-gray-300 mt-2">
+            This is your dashboard area. You can add charts, recent activity, or
+            anything you like here.
+          </p>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+          <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-100">
+            Quick Actions
+          </h2>
+          <ul class="mt-2 text-gray-600 dark:text-gray-300">
+            <li>➤ Update Profile</li>
+            <li>➤ Change Password</li>
+            <li>➤ Settings</li>
+          </ul>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      const toggle = document.getElementById("theme-toggle");
+      toggle.addEventListener("click", () => {
+        document.documentElement.classList.toggle("dark");
+      });
+    </script>
+  </body>
+</html>
