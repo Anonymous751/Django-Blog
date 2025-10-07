@@ -1,0 +1,78 @@
+{% extends "layout.html" %}
+{% block title %}Create Task - ToDo App{% endblock %}
+
+{% block content %}
+<section class="relative max-w-6xl mx-auto mt-16 p-12 bg-gradient-to-br from-indigo-100 via-purple-100 to-pink-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 rounded-3xl shadow-2xl overflow-hidden animate-fadeIn transform transition-transform duration-700 hover:scale-105">
+    
+    <!-- Floating bubbles -->
+    <div class="absolute top-0 left-0 w-full h-full pointer-events-none">
+        <div class="absolute w-8 h-8 bg-indigo-400 rounded-full animate-float" style="top:5%; left:15%; animation-duration:4s;"></div>
+        <div class="absolute w-10 h-10 bg-pink-400 rounded-full animate-float" style="top:50%; left:80%; animation-duration:6s;"></div>
+        <div class="absolute w-6 h-6 bg-green-400 rounded-full animate-float" style="top:30%; left:40%; animation-duration:5s;"></div>
+        <div class="absolute w-4 h-4 bg-yellow-400 rounded-full animate-float" style="top:70%; left:25%; animation-duration:7s;"></div>
+    </div>
+
+    <!-- Title -->
+    <h1 class="text-4xl md:text-5xl font-extrabold text-indigo-600 dark:text-indigo-400 mb-10 text-center animate-fadeIn">
+        Create Your Task
+    </h1>
+
+    <!-- Form -->
+    <form method="POST" action="{% url 'create_task' %}" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        {% csrf_token %}
+
+        <!-- Task Title -->
+        <div class="relative group col-span-1 md:col-span-2">
+            <label for="title" class="block mb-2 font-semibold text-gray-700 dark:text-gray-200">Task Title</label>
+            <input type="text" name="title" id="title" placeholder="Enter task title"
+                   class="w-full p-5 rounded-2xl border border-gray-300 dark:border-gray-600 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-500 group-hover:shadow-xl text-lg">
+        </div>
+
+        <!-- Description -->
+        <div class="relative group col-span-1 md:col-span-2">
+            <label for="description" class="block mb-2 font-semibold text-gray-700 dark:text-gray-200">Description</label>
+            <textarea name="description" id="description" rows="5" placeholder="Enter task description"
+                      class="w-full p-5 rounded-2xl border border-gray-300 dark:border-gray-600 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-500 group-hover:shadow-xl text-lg resize-none"></textarea>
+        </div>
+
+        <!-- Tags (Multiple Select) -->
+        <div class="relative group col-span-1 md:col-span-2">
+            <label for="tags" class="block mb-2 font-semibold text-gray-700 dark:text-gray-200">Tags (Hold Ctrl or Cmd to select multiple)</label>
+            <select name="tags" id="tags" multiple
+                    class="w-full p-5 rounded-2xl border border-gray-300 dark:border-gray-600 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-500 group-hover:shadow-xl text-lg">
+                {% for tag in all_tags %}
+                    <option value="{{ tag.id }}">{{ tag.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Buttons -->
+        <div class="col-span-1 md:col-span-2 flex justify-center gap-6 mt-6">
+            <button type="submit"
+                    class="px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full font-semibold shadow-lg transform transition-all duration-500 hover:scale-105 hover:shadow-2xl text-lg">
+                Create Task
+            </button>
+
+            <a href="{% url 'dashboard' %}"
+               class="px-8 py-4 bg-gray-400 hover:bg-gray-500 text-white rounded-full font-semibold shadow-lg transform transition-all duration-500 hover:scale-105 hover:shadow-2xl text-lg">
+               Back to Dashboard
+            </a>
+        </div>
+    </form>
+</section>
+
+<!-- Animations -->
+<style>
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+}
+.animate-float { animation: float 5s ease-in-out infinite; }
+
+@keyframes fadeIn {
+    0% { opacity: 0; transform: translateY(20px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+.animate-fadeIn { animation: fadeIn 1s ease forwards; }
+</style>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "layout.html" %}
+{% block title %}Update Task - ToDo App{% endblock %}
+
+{% block content %}
+<section class="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 py-12">
+  <div class="w-full max-w-2xl p-8 bg-white dark:bg-gray-800 rounded-3xl shadow-xl transform transition-all duration-500 animate-fadeIn">
+    <h1 class="text-3xl font-extrabold text-center text-indigo-600 dark:text-indigo-300 mb-6">✏️ Update Task</h1>
+
+    <!-- Success Toast -->
+    {% if messages %}
+      {% for message in messages %}
+        <div id="toast" class="mb-4 p-3 rounded-lg text-sm bg-emerald-100 text-emerald-800 dark:bg-emerald-800/20 dark:text-emerald-200 shadow transition transform">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="POST" id="update-form" class="space-y-6">
+      {% csrf_token %}
+
+      <!-- Title -->
+      <div>
+        <label for="title" class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">Title</label>
+        <input
+          type="text"
+          id="title"
+          name="title"
+          value="{{ form.instance.title }}"
+          required
+          class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg
+                 focus:outline-none focus:ring-2 focus:ring-indigo-400
+                 dark:bg-gray-700 dark:text-gray-100 transition duration-200"
+        />
+      </div>
+
+      <!-- Description -->
+      <div>
+        <label for="description" class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">Description</label>
+        <textarea
+          id="description"
+          name="description"
+          rows="4"
+          required
+          class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg
+                 focus:outline-none focus:ring-2 focus:ring-indigo-400
+                 dark:bg-gray-700 dark:text-gray-100 transition duration-200"
+        >{{ form.instance.description }}</textarea>
+      </div>
+
+      <!-- Tags -->
+     <div>
+  <p class="font-semibold text-gray-700 dark:text-gray-200 mb-2">Select Tags:</p>
+  <div class="flex flex-wrap gap-3">
+    {% for tag in all_tags %}
+      <label class="flex items-center gap-2 text-gray-700 dark:text-gray-200">
+        <input
+          type="checkbox"
+          name="tags"
+          value="{{ tag.id }}"
+          {% if tag in form.instance.tags.all %}checked{% endif %}
+          class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+        />
+        <span>{{ tag.name }}</span>
+      </label>
+    {% endfor %}
+  </div>
+</div>
+
+      <!-- Buttons -->
+      <div class="flex items-center justify-between gap-4 mt-6">
+        <a href="{% url 'dashboard' %}"
+           class="px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700
+                  text-gray-700 dark:text-gray-200 hover:opacity-95 transition">
+          Cancel
+        </a>
+
+        <button type="submit" id="submit-btn"
+          class="relative inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-indigo-600 to-emerald-500
+                 text-white font-semibold rounded-full shadow-lg hover:scale-105 transition transform duration-200">
+          <!-- Spinner -->
+          <svg id="btn-spinner" class="hidden animate-spin h-4 w-4 text-white"
+               xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10"
+                    stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor"
+                  d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+          </svg>
+          <span id="btn-text">Save Changes</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fadeIn { animation: fadeIn 0.45s ease-out both; }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const form = document.getElementById('update-form');
+  const spinner = document.getElementById('btn-spinner');
+  const btnText = document.getElementById('btn-text');
+  const btn = document.getElementById('submit-btn');
+
+  form.addEventListener('submit', function () {
+    spinner.classList.remove('hidden');
+    btn.setAttribute('disabled', 'true');
+    btn.classList.add('opacity-80', 'cursor-not-allowed');
+    btnText.textContent = 'Updating...';
+  });
+
+  const toast = document.getElementById('toast');
+  if (toast) {
+    setTimeout(() => {
+      toast.style.transition = 'opacity 0.35s, transform 0.35s';
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateY(-8px)';
+      setTimeout(() => toast.remove(), 400);
+    }, 3000);
+  }
+});
+</script>
+{% endblock %}

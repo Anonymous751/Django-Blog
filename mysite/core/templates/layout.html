@@ -1,0 +1,263 @@
+{% load static tailwind_tags %}
+<!DOCTYPE html>
+<html lang="en" class="transition-colors duration-500">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}ToDo App{% endblock %}</title>
+
+    <!-- Tailwind & Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300..900;1,300..900&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = { darkMode: "class" };
+    </script>
+    <style>
+      body,
+      h1,
+      h2,
+      h3,
+      p,
+      a,
+      section,
+      button {
+        transition: all 0.4s;
+      }
+
+      .font-ubuntu {
+        font-family: "Rubik", sans-serif !important;
+      }
+
+      .float {
+        animation: float 3s ease-in-out infinite;
+      }
+
+      .card {
+        perspective: 1000px;
+      }
+      .card-inner {
+        transition: transform 0.8s;
+        transform-style: preserve-3d;
+      }
+      .card-front,
+      .card-back {
+        backface-visibility: hidden;
+      }
+      .card-back {
+        transform: rotateY(180deg);
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-8px);
+        }
+      }
+
+      @keyframes fadeIn {
+        0% {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+  </head>
+
+  <body
+    class="font-ubuntu bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 [transition:none]"
+  >
+    <!-- Navbar -->
+    <nav
+      class="bg-white dark:bg-gray-800 shadow-md px-6 py-4 flex justify-between items-center sticky top-0 z-50"
+    >
+      <div class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+        <a
+          href="{% url 'base1' %}"
+          class="hover:text-indigo-700 dark:hover:text-indigo-300 transition duration-300"
+          >ToDoApp</a
+        >
+      </div>
+
+      <div class="flex items-center gap-4">
+        {% if user.is_authenticated %}
+        <div class="flex items-center gap-2">
+          {% if user.profile_picture %}
+          <img
+            src="{{ user.profile_picture.url }}"
+            alt="{{ user.username }}"
+            class="w-10 h-10 rounded-full object-cover border-2 border-indigo-500 transition-transform duration-300 hover:scale-110"
+          />
+          {% else %}
+          <img
+            src="{% static 'profile_pics/default.png' %}"
+            alt="{{ user.username }}"
+            class="w-10 h-10 rounded-full object-cover border-2 border-indigo-500 transition-transform duration-300 hover:scale-110"
+          />
+          {% endif %}
+          <span class="text-gray-700 dark:text-gray-200 font-semibold"
+            >{{ user.username }}</span
+          >
+        </div>
+
+        <a
+          href="{% url 'dashboard' %}"
+          class="hover:text-indigo-600 dark:hover:text-indigo-300 px-2 py-1 rounded transition-all duration-300"
+          >Dashboard</a
+        >
+        <a
+          href="{% url 'profile' %}"
+          class="hover:text-yellow-500 dark:hover:text-yellow-400 px-2 py-1 rounded transition-all duration-300"
+          >Profile</a
+        >
+        <a
+          href="{% url 'password_change' %}"
+          class="hover:text-yellow-500 dark:hover:text-yellow-400 px-2 py-1 rounded transition-all duration-300"
+          >Change Password</a
+        >
+
+        <form method="POST" action="{% url 'logout' %}" class="inline">
+          {% csrf_token %}
+          <button
+            type="submit"
+            class="hover:text-red-600 dark:hover:text-red-400 px-2 py-1 rounded transition-all duration-300"
+          >
+            Logout
+          </button>
+        </form>
+        {% else %}
+        <a
+          href="{% url 'login' %}"
+          class="hover:text-indigo-600 dark:hover:text-indigo-300 px-2 py-1 rounded transition-all duration-300"
+          >Login</a
+        >
+        <a
+          href="{% url 'signup' %}"
+          class="hover:text-green-600 dark:hover:text-green-400 px-2 py-1 rounded transition-all duration-300"
+          >Sign Up</a
+        >
+        {% endif %}
+
+        <!-- Theme Toggle -->
+        <button
+          id="theme-toggle"
+          class="p-2 rounded-lg bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition-all duration-300"
+        >
+          <i class="fas fa-sun block dark:hidden"></i>
+          <i class="fas fa-moon hidden dark:block"></i>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Messages -->
+    <div id="messages-container">
+      {% if messages %}
+      <div class="container mx-auto mt-4 space-y-2">
+        {% for message in messages %}
+        <div
+          class="p-4 rounded shadow {% if message.tags == 'error' %}bg-red-200 text-red-800 {% elif message.tags == 'success' %}bg-green-200 text-green-800 {% else %}bg-gray-200 text-gray-800{% endif %} transition-all duration-300 animate-fadeIn"
+        >
+          {{ message }}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Main Content (HTMX-friendly container) -->
+    <main
+      id="main-content"
+      class="min-h-screen flex flex-col items-center justify-center p-6 space-y-16"
+    >
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+<footer class="w-full bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 mt-16 shadow-inner">
+  <div class="max-w-6xl mx-auto py-12 px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+    
+    <!-- Branding -->
+    <div class="flex items-center gap-3">
+      <div class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">ToDoApp</div>
+      <p class="text-sm">© {{ now|date:"Y" }} All Rights Reserved.</p>
+    </div>
+
+    <!-- Navigation Links -->
+    <div class="flex gap-4 flex-wrap justify-center">
+      <a href="{% url 'base1' %}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-300">Home</a>
+      {% if user.is_authenticated %}
+      <a href="{% url 'dashboard' %}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-300">Dashboard</a>
+      <a href="{% url 'profile' %}" class="hover:text-yellow-500 dark:hover:text-yellow-400 transition-colors duration-300">Profile</a>
+      {% else %}
+      <a href="{% url 'login' %}" class="hover:text-green-600 dark:hover:text-green-400 transition-colors duration-300">Login</a>
+      <a href="{% url 'signup' %}" class="hover:text-emerald-500 dark:hover:text-emerald-400 transition-colors duration-300">Sign Up</a>
+      {% endif %}
+    </div>
+
+    <!-- Social Icons -->
+    <div class="flex gap-4 text-lg">
+      <a href="#" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-300">
+        <i class="fab fa-facebook-f"></i>
+      </a>
+      <a href="#" class="hover:text-blue-500 dark:hover:text-blue-400 transition-colors duration-300">
+        <i class="fab fa-twitter"></i>
+      </a>
+      <a href="#" class="hover:text-pink-500 dark:hover:text-pink-400 transition-colors duration-300">
+        <i class="fab fa-instagram"></i>
+      </a>
+      <a href="#" class="hover:text-red-600 dark:hover:text-red-400 transition-colors duration-300">
+        <i class="fab fa-youtube"></i>
+      </a>
+    </div>
+  </div>
+
+  <!-- Footer Bottom Line -->
+  <div class="border-t border-gray-300 py-4 dark:border-gray-600 mt-4 pt-4 text-center text-sm text-gray-600 dark:text-gray-400">
+    Made with ❤️ by ToDoApp Team
+  </div>
+</footer>
+
+
+    <!-- Theme Script -->
+    <script>
+      const toggleBtn = document.getElementById("theme-toggle");
+      const darkClass = "dark";
+      if (localStorage.getItem("theme") === "dark")
+        document.documentElement.classList.add(darkClass);
+
+      function updateIcon() {
+        toggleBtn.querySelector(".fa-sun").classList.toggle("hidden");
+        toggleBtn.querySelector(".fa-moon").classList.toggle("hidden");
+      }
+      updateIcon();
+
+      toggleBtn.addEventListener("click", () => {
+        document.documentElement.classList.toggle(darkClass);
+        localStorage.setItem(
+          "theme",
+          document.documentElement.classList.contains(darkClass)
+            ? "dark"
+            : "light"
+        );
+        updateIcon();
+      });
+    </script>
+
+    {% block extra_script %}{% endblock %}
+  </body>
+</html>
