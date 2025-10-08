@@ -16,246 +16,200 @@
       href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300..900;1,300..900&display=swap"
       rel="stylesheet"
     />
-    <script>
-      tailwind.config = { darkMode: "class" };
-    </script>
+    <script>tailwind.config = { darkMode: "class" };</script>
+
     <style>
-      body,
-      h1,
-      h2,
-      h3,
-      p,
-      a,
-      section,
-      button {
-        transition: all 0.4s;
-      }
+      body, h1, h2, h3, p, a, section, button { transition: all 0.4s; }
+      .font-ubuntu { font-family: "Rubik", sans-serif !important; }
 
-      .font-ubuntu {
-        font-family: "Rubik", sans-serif !important;
-      }
+      /* Card hover effect */
+      .card { perspective: 1000px; }
+      .card-inner { transition: transform 0.8s; transform-style: preserve-3d; }
+      .card-front, .card-back { backface-visibility: hidden; }
+      .card-back { transform: rotateY(180deg); }
 
-      .float {
-        animation: float 3s ease-in-out infinite;
-      }
+      /* Floating animation */
+      @keyframes float { 0%,100%{ transform: translateY(0); } 50%{ transform: translateY(-8px); } }
+      .animate-float { animation: float 3s ease-in-out infinite; }
 
-      .card {
-        perspective: 1000px;
-      }
-      .card-inner {
-        transition: transform 0.8s;
-        transform-style: preserve-3d;
-      }
-      .card-front,
-      .card-back {
-        backface-visibility: hidden;
-      }
-      .card-back {
-        transform: rotateY(180deg);
-      }
+      /* Fade-in animation */
+      @keyframes fadeIn { 0%{ opacity:0; transform:translateY(10px); } 100%{ opacity:1; transform:translateY(0); } }
+      .animate-fadeIn { animation: fadeIn 1s ease forwards; }
 
-      @keyframes float {
-        0%,
-        100% {
-          transform: translateY(0);
-        }
-        50% {
-          transform: translateY(-8px);
-        }
-      }
-
-      @keyframes fadeIn {
-        0% {
-          opacity: 0;
-          transform: translateY(10px);
-        }
-        100% {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
+      /* Cursor ball */
+      #cursor { pointer-events: none; position: fixed; width: 25px; height: 25px; border-radius: 50%; background-color: #6366F1; z-index: 999; transform: translate(-50%, -50%); transition: transform 0.05s linear; }
     </style>
 
     {% block extra_head %}{% endblock %}
   </head>
 
-  <body
-    class="font-ubuntu bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 [transition:none]"
-  >
+  <body class="font-ubuntu bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+
+    <!-- Custom cursor -->
+    <div id="cursor"></div>
+
     <!-- Navbar -->
-    <nav
-      class="bg-white dark:bg-gray-800 shadow-md px-6 py-4 flex justify-between items-center sticky top-0 z-50"
-    >
+    <nav class="bg-white dark:bg-gray-800 shadow-md px-6 py-4 flex justify-between items-center sticky top-0 z-50">
+      <!-- Logo -->
       <div class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
-        <a
-          href="{% url 'base1' %}"
-          class="hover:text-indigo-700 dark:hover:text-indigo-300 transition duration-300"
-          >ToDoApp</a
-        >
+        <a href="{% url 'base1' %}" class="hover:text-indigo-700 dark:hover:text-indigo-300 transition duration-300">
+          ToDoApp
+        </a>
       </div>
 
-      <div class="flex items-center gap-4">
+      <!-- Desktop Menu -->
+      <div class="hidden md:flex items-center gap-4">
         {% if user.is_authenticated %}
-        <div class="flex items-center gap-2">
-          {% if user.profile_picture %}
-          <img
-            src="{{ user.profile_picture.url }}"
-            alt="{{ user.username }}"
-            class="w-10 h-10 rounded-full object-cover border-2 border-indigo-500 transition-transform duration-300 hover:scale-110"
-          />
-          {% else %}
-          <img
-            src="{% static 'profile_pics/default.png' %}"
-            alt="{{ user.username }}"
-            class="w-10 h-10 rounded-full object-cover border-2 border-indigo-500 transition-transform duration-300 hover:scale-110"
-          />
-          {% endif %}
-          <span class="text-gray-700 dark:text-gray-200 font-semibold"
-            >{{ user.username }}</span
-          >
-        </div>
-
-        <a
-          href="{% url 'dashboard' %}"
-          class="hover:text-indigo-600 dark:hover:text-indigo-300 px-2 py-1 rounded transition-all duration-300"
-          >Dashboard</a
-        >
-        <a
-          href="{% url 'profile' %}"
-          class="hover:text-yellow-500 dark:hover:text-yellow-400 px-2 py-1 rounded transition-all duration-300"
-          >Profile</a
-        >
-        <a
-          href="{% url 'password_change' %}"
-          class="hover:text-yellow-500 dark:hover:text-yellow-400 px-2 py-1 rounded transition-all duration-300"
-          >Change Password</a
-        >
-
-        <form method="POST" action="{% url 'logout' %}" class="inline">
-          {% csrf_token %}
-          <button
-            type="submit"
-            class="hover:text-red-600 dark:hover:text-red-400 px-2 py-1 rounded transition-all duration-300"
-          >
-            Logout
-          </button>
-        </form>
+          <div class="flex items-center gap-2">
+            {% if user.profile_picture %}
+              <img src="{{ user.profile_picture.url }}" alt="{{ user.username }}" class="w-10 h-10 rounded-full object-cover border-2 border-indigo-500 transition-transform duration-300 hover:scale-110"/>
+            {% else %}
+              <img src="{% static 'profile_pics/default.png' %}" alt="{{ user.username }}" class="w-10 h-10 rounded-full object-cover border-2 border-indigo-500 transition-transform duration-300 hover:scale-110"/>
+            {% endif %}
+            <span class="text-gray-700 dark:text-gray-200 font-semibold">{{ user.username }}</span>
+          </div>
+          <a href="{% url 'dashboard' %}" class="hover:text-indigo-600 dark:hover:text-indigo-300 px-2 py-1 rounded transition-all duration-300">Dashboard</a>
+          <a href="{% url 'profile' %}" class="hover:text-yellow-500 dark:hover:text-yellow-400 px-2 py-1 rounded transition-all duration-300">Profile</a>
+          <a href="{% url 'password_change' %}" class="hover:text-yellow-500 dark:hover:text-yellow-400 px-2 py-1 rounded transition-all duration-300">Change Password</a>
+          <form method="POST" action="{% url 'logout' %}" class="inline">
+            {% csrf_token %}
+            <button type="submit" class="hover:text-red-600 dark:hover:text-red-400 px-2 py-1 rounded transition-all duration-300">Logout</button>
+          </form>
         {% else %}
-        <a
-          href="{% url 'login' %}"
-          class="hover:text-indigo-600 dark:hover:text-indigo-300 px-2 py-1 rounded transition-all duration-300"
-          >Login</a
-        >
-        <a
-          href="{% url 'signup' %}"
-          class="hover:text-green-600 dark:hover:text-green-400 px-2 py-1 rounded transition-all duration-300"
-          >Sign Up</a
-        >
+          <a href="{% url 'login' %}" class="hover:text-indigo-600 dark:hover:text-indigo-300 px-2 py-1 rounded transition-all duration-300">Login</a>
+          <a href="{% url 'signup' %}" class="hover:text-green-600 dark:hover:text-green-400 px-2 py-1 rounded transition-all duration-300">Sign Up</a>
         {% endif %}
 
         <!-- Theme Toggle -->
-        <button
-          id="theme-toggle"
-          class="p-2 rounded-lg bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition-all duration-300"
-        >
+        <button id="theme-toggle" class="p-2 rounded-lg bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition-all duration-300">
           <i class="fas fa-sun block dark:hidden"></i>
           <i class="fas fa-moon hidden dark:block"></i>
         </button>
       </div>
+
+      <!-- Mobile Hamburger & Theme -->
+      <div class="flex md:hidden items-center gap-2">
+        <button id="theme-toggle-mobile" class="p-2 rounded-lg bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition-all duration-300">
+          <i class="fas fa-sun block dark:hidden"></i>
+          <i class="fas fa-moon hidden dark:block"></i>
+        </button>
+        <button id="drawer-toggle" class="p-2 rounded-lg bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition-all duration-300">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
     </nav>
+
+    <!-- Mobile Drawer -->
+    <div id="drawer" class="fixed top-0 right-[-100%] h-full w-64 bg-white dark:bg-gray-800 shadow-lg transition-all duration-300 z-50 flex flex-col p-6">
+      <button id="drawer-close" class="self-end mb-4 p-2 rounded-lg bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600">
+        <i class="fas fa-times"></i>
+      </button>
+      {% if user.is_authenticated %}
+        <div class="flex flex-col gap-4 items-center">
+          {% if user.profile_picture %}
+            <img src="{{ user.profile_picture.url }}" alt="{{ user.username }}" class="w-16 h-16 rounded-full object-cover border-2 border-indigo-500"/>
+          {% else %}
+            <img src="{% static 'profile_pics/default.png' %}" alt="{{ user.username }}" class="w-16 h-16 rounded-full object-cover border-2 border-indigo-500"/>
+          {% endif %}
+          <span class="font-semibold text-gray-700 dark:text-gray-200">{{ user.username }}</span>
+          <a href="{% url 'dashboard' %}" class="hover:text-indigo-600 dark:hover:text-indigo-300 py-2">Dashboard</a>
+          <a href="{% url 'profile' %}" class="hover:text-yellow-500 dark:hover:text-yellow-400 py-2">Profile</a>
+          <a href="{% url 'password_change' %}" class="hover:text-yellow-500 dark:hover:text-yellow-400 py-2">Change Password</a>
+          <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="w-full text-left hover:text-red-600 dark:hover:text-red-400 py-2">Logout</button>
+          </form>
+        </div>
+      {% else %}
+        <div class="flex flex-col gap-4 items-center">
+          <a href="{% url 'login' %}" class="hover:text-indigo-600 dark:hover:text-indigo-300 py-2">Login</a>
+          <a href="{% url 'signup' %}" class="hover:text-green-600 dark:hover:text-green-400 py-2">Sign Up</a>
+        </div>
+      {% endif %}
+    </div>
 
     <!-- Messages -->
     <div id="messages-container">
       {% if messages %}
       <div class="container mx-auto mt-4 space-y-2">
         {% for message in messages %}
-        <div
-          class="p-4 rounded shadow {% if message.tags == 'error' %}bg-red-200 text-red-800 {% elif message.tags == 'success' %}bg-green-200 text-green-800 {% else %}bg-gray-200 text-gray-800{% endif %} transition-all duration-300 animate-fadeIn"
-        >
-          {{ message }}
-        </div>
+          <div class="p-4 rounded shadow {% if message.tags == 'error' %}bg-red-200 text-red-800 {% elif message.tags == 'success' %}bg-green-200 text-green-800 {% else %}bg-gray-200 text-gray-800{% endif %} transition-all duration-300 animate-fadeIn">
+            {{ message }}
+          </div>
         {% endfor %}
       </div>
       {% endif %}
     </div>
 
-    <!-- Main Content (HTMX-friendly container) -->
-    <main
-      id="main-content"
-      class="min-h-screen flex flex-col items-center justify-center p-6 space-y-16"
-    >
+    <!-- Main Content -->
+    <main id="main-content" class="min-h-screen flex flex-col items-center justify-center p-6 space-y-16">
       {% block content %}{% endblock %}
     </main>
 
     <!-- Footer -->
-<footer class="w-full bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 mt-16 shadow-inner">
-  <div class="max-w-6xl mx-auto py-12 px-6 flex flex-col md:flex-row justify-between items-center gap-6">
-    
-    <!-- Branding -->
-    <div class="flex items-center gap-3">
-      <div class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">ToDoApp</div>
-      <p class="text-sm">© {{ now|date:"Y" }} All Rights Reserved.</p>
-    </div>
+    <footer class="w-full bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 mt-16 shadow-inner">
+      <div class="max-w-6xl mx-auto py-12 px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+        <div class="flex items-center gap-3">
+          <div class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">ToDoApp</div>
+          <p class="text-sm">© {{ now|date:"Y" }} All Rights Reserved.</p>
+        </div>
+        <div class="flex gap-4 flex-wrap justify-center">
+          <a href="{% url 'base1' %}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-300">Home</a>
+          {% if user.is_authenticated %}
+          <a href="{% url 'dashboard' %}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-300">Dashboard</a>
+          <a href="{% url 'profile' %}" class="hover:text-yellow-500 dark:hover:text-yellow-400 transition-colors duration-300">Profile</a>
+          {% else %}
+          <a href="{% url 'login' %}" class="hover:text-green-600 dark:hover:text-green-400 transition-colors duration-300">Login</a>
+          <a href="{% url 'signup' %}" class="hover:text-emerald-500 dark:hover:text-emerald-400 transition-colors duration-300">Sign Up</a>
+          {% endif %}
+        </div>
+      </div>
+    </footer>
 
-    <!-- Navigation Links -->
-    <div class="flex gap-4 flex-wrap justify-center">
-      <a href="{% url 'base1' %}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-300">Home</a>
-      {% if user.is_authenticated %}
-      <a href="{% url 'dashboard' %}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-300">Dashboard</a>
-      <a href="{% url 'profile' %}" class="hover:text-yellow-500 dark:hover:text-yellow-400 transition-colors duration-300">Profile</a>
-      {% else %}
-      <a href="{% url 'login' %}" class="hover:text-green-600 dark:hover:text-green-400 transition-colors duration-300">Login</a>
-      <a href="{% url 'signup' %}" class="hover:text-emerald-500 dark:hover:text-emerald-400 transition-colors duration-300">Sign Up</a>
-      {% endif %}
-    </div>
-
-    <!-- Social Icons -->
-    <div class="flex gap-4 text-lg">
-      <a href="#" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-300">
-        <i class="fab fa-facebook-f"></i>
-      </a>
-      <a href="#" class="hover:text-blue-500 dark:hover:text-blue-400 transition-colors duration-300">
-        <i class="fab fa-twitter"></i>
-      </a>
-      <a href="#" class="hover:text-pink-500 dark:hover:text-pink-400 transition-colors duration-300">
-        <i class="fab fa-instagram"></i>
-      </a>
-      <a href="#" class="hover:text-red-600 dark:hover:text-red-400 transition-colors duration-300">
-        <i class="fab fa-youtube"></i>
-      </a>
-    </div>
-  </div>
-
-  <!-- Footer Bottom Line -->
-  <div class="border-t border-gray-300 py-4 dark:border-gray-600 mt-4 pt-4 text-center text-sm text-gray-600 dark:text-gray-400">
-    Made with ❤️ by ToDoApp Team
-  </div>
-</footer>
-
-
-    <!-- Theme Script -->
+    <!-- Scripts -->
     <script>
+      // Theme toggle
       const toggleBtn = document.getElementById("theme-toggle");
+      const toggleBtnMobile = document.getElementById("theme-toggle-mobile");
       const darkClass = "dark";
-      if (localStorage.getItem("theme") === "dark")
-        document.documentElement.classList.add(darkClass);
 
-      function updateIcon() {
-        toggleBtn.querySelector(".fa-sun").classList.toggle("hidden");
-        toggleBtn.querySelector(".fa-moon").classList.toggle("hidden");
+      function updateIcon(btn){
+        btn.querySelector(".fa-sun").classList.toggle("hidden");
+        btn.querySelector(".fa-moon").classList.toggle("hidden");
       }
-      updateIcon();
 
-      toggleBtn.addEventListener("click", () => {
+      if(localStorage.getItem("theme") === "dark") document.documentElement.classList.add(darkClass);
+      updateIcon(toggleBtn); updateIcon(toggleBtnMobile);
+
+      toggleBtn.addEventListener("click", ()=>{
         document.documentElement.classList.toggle(darkClass);
-        localStorage.setItem(
-          "theme",
-          document.documentElement.classList.contains(darkClass)
-            ? "dark"
-            : "light"
-        );
-        updateIcon();
+        localStorage.setItem("theme", document.documentElement.classList.contains(darkClass)?"dark":"light");
+        updateIcon(toggleBtn); updateIcon(toggleBtnMobile);
       });
+      toggleBtnMobile.addEventListener("click", ()=>{
+        document.documentElement.classList.toggle(darkClass);
+        localStorage.setItem("theme", document.documentElement.classList.contains(darkClass)?"dark":"light");
+        updateIcon(toggleBtn); updateIcon(toggleBtnMobile);
+      });
+
+      // Drawer toggle
+      const drawer = document.getElementById("drawer");
+      document.getElementById("drawer-toggle").addEventListener("click", ()=>{ drawer.style.right = "0"; });
+      document.getElementById("drawer-close").addEventListener("click", ()=>{ drawer.style.right = "-100%"; });
+
+      // Cursor follow
+      const cursor = document.getElementById("cursor");
+      let mouseX = 0, mouseY = 0;
+      let currentX = 0, currentY = 0;
+      const speed = 0.2;
+      document.addEventListener("mousemove", e => { mouseX = e.clientX; mouseY = e.clientY; });
+      function animateCursor(){
+        currentX += (mouseX - currentX) * speed;
+        currentY += (mouseY - currentY) * speed;
+        cursor.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
+        requestAnimationFrame(animateCursor);
+      }
+      animateCursor();
     </script>
 
     {% block extra_script %}{% endblock %}

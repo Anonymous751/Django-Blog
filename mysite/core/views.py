@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views import View
-from .forms import SignUp, EmailLoginForm, TaskForm, ProfileForm
+from .forms import SignUp, EmailLoginForm, TaskForm, ProfileForm, CommentForm
 from django.contrib.auth import login as auth_login, authenticate, logout as auth_logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -13,7 +13,7 @@ from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.utils.encoding import force_bytes
 from django.template.loader import render_to_string
 from django.urls import reverse
-from .models import Task, Tag
+from .models import Task, Tag, Like
 from django.core.paginator import Paginator
 
 
@@ -144,11 +144,11 @@ def create_task(request):
 #--------------------------------
 # Task_detail view
 #-----------------------
-
 @login_required
 def task_detail(request, pk):
     task = get_object_or_404(Task, pk=pk)
-    return render(request, "task_detail.html", {"task": task})
+    comment_form = CommentForm()
+    return render(request, 'task_detail.html', {'task': task, 'comment_form': comment_form})
 
 #--------------------------------
 # Complete- Not Completed view
@@ -343,3 +343,32 @@ def profile_view(request):
         form = ProfileForm(instance=user)  # GET request: populate form with user data
 
     return render(request, "profile.html", {'form': form})
+
+
+#-----------------------------------
+#------ Add Comments --------------
+#-----------------------------------
+@login_required
+def add_comment(request, pk):
+    task = get_object_or_404(Task, pk=pk)
+    if request.method == "POST":
+        form = CommentForm(request.POST)
+        if form.is_valid():
+            comment = form.save(commit=False)
+            comment.user = request.user
+            comment.task = task
+            comment.save()
+            messages.success(request, "Comment added successfully!")
+    return redirect('task_detail', pk=task.pk)
+
+#-----------------------------------
+#------ Toggle Likes --------------
+#-----------------------------------
+
+@login_required
+def toggle_like(request, pk):
+    task = get_object_or_404(Task, pk=pk)
+    like, created = Like.objects.get_or_create(task=task, user=request.user)
+    if not created:
+        like.delete()  # Unlike
+    return redirect('task_detail', pk=task.pk)

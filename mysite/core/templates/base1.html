@@ -20,9 +20,9 @@
   <p class="text-lg md:text-xl text-gray-700 dark:text-gray-200 mb-10 animate-fadeIn delay-200">Add tasks, track progress, and stay productive with our interactive To-Do dashboard.</p>
 
   {% if not user.is_authenticated %}
-    <a href="{% url 'signup' %}" class="relative inline-block px-10 py-4 text-gray-800 dark:text-gray-200 font-bold rounded-full overflow-hidden group shadow-lg hover:text-white transition-all duration-500">
+    <a href="{% url 'signup' %}" class="relative inline-block px-10 py-4 text-gray-800 dark:text-gray-200 font-bold rounded-full overflow-hidden group shadow-lg hover:text-white transition-all duration-500 z-50">
       <span class="absolute inset-0 bg-emerald-500 scale-x-0 group-hover:scale-x-100 transform origin-left transition-transform duration-500 rounded-full -z-10"></span>
-      Sign Up & Start Adding Tasks →
+      Sign Up & Start Adding Blogs →
     </a>
   {% endif %}
 </section>
@@ -62,11 +62,7 @@
       <h2 class="text-2xl font-bold text-indigo-600 dark:text-indigo-200 group-hover:text-indigo-700 dark:group-hover:text-indigo-300 transition-colors duration-300">{{ task.title }}</h2>
       <form method="POST" action="{% url 'toggle_complete' task.id %}">
         {% csrf_token %}
-        <label class="flex items-center gap-1 text-sm">
-          <input type="checkbox" name="completed" onchange="this.form.submit()" {% if task.completed %}checked{% endif %}
-                 class="h-4 w-4 text-green-600 rounded border-gray-300 focus:ring-green-500"/>
-          <span class="text-gray-700 dark:text-gray-200">Done</span>
-        </label>
+        
       </form>
     </div>
 
@@ -111,3 +107,6 @@
 </style>
 
 {% endblock %}
+
+
+

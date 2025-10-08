@@ -1,48 +1,48 @@
-{% load static %}
+{% extends "layout.html" %}
+
 {% load widget_tweaks %}
-<!DOCTYPE html>
-<html lang="en" class="transition-colors duration-500">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>tailwind.config = { darkMode: 'class' };</script>
-</head>
-<body class="bg-gray-100 dark:bg-gray-900 flex items-center justify-center min-h-screen transition-colors duration-500">
+{% block title %}Sign Up{% endblock %}
 
-<!-- Toggle Dark/Light Mode -->
-<div class="absolute top-4 right-4">
-    <button id="theme-toggle" class="bg-gray-200 dark:bg-gray-700 p-2 rounded-full shadow hover:scale-105 transition transform duration-200">
-        <span id="theme-icon" class="text-gray-800 dark:text-gray-100">🌙</span>
-    </button>
-</div>
-
-<!-- Signup Card -->
+{% block content %}
 <div class="bg-white dark:bg-gray-800 shadow-xl rounded-xl p-8 w-96 flex flex-col gap-6 transition-colors duration-500">
     <h1 class="text-center text-2xl font-bold text-gray-800 dark:text-gray-100">Create Account</h1>
 
     <form method="POST" enctype="multipart/form-data" class="flex flex-col gap-4" novalidate>
         {% csrf_token %}
 
-        <div>{{ form.username|add_class:"w-full p-3 border rounded-lg dark:bg-gray-700 dark:text-gray-100" }}
-            {% if form.username.errors %}<p class="text-red-500 text-sm mt-1">{{ form.username.errors.0 }}</p>{% endif %}
+        <div>
+            {{ form.username|add_class:"w-full p-3 border rounded-lg dark:bg-gray-700 dark:text-gray-100" }}
+            {% if form.username.errors %}
+                <p class="text-red-500 text-sm mt-1">{{ form.username.errors.0 }}</p>
+            {% endif %}
         </div>
 
-        <div>{{ form.email|add_class:"w-full p-3 border rounded-lg dark:bg-gray-700 dark:text-gray-100" }}
-            {% if form.email.errors %}<p class="text-red-500 text-sm mt-1">{{ form.email.errors.0 }}</p>{% endif %}
+        <div>
+            {{ form.email|add_class:"w-full p-3 border rounded-lg dark:bg-gray-700 dark:text-gray-100" }}
+            {% if form.email.errors %}
+                <p class="text-red-500 text-sm mt-1">{{ form.email.errors.0 }}</p>
+            {% endif %}
         </div>
 
-        <div>{{ form.password1|add_class:"w-full p-3 border rounded-lg dark:bg-gray-700 dark:text-gray-100" }}
-            {% if form.password1.errors %}<p class="text-red-500 text-sm mt-1">{{ form.password1.errors.0 }}</p>{% endif %}
+        <div>
+            {{ form.password1|add_class:"w-full p-3 border rounded-lg dark:bg-gray-700 dark:text-gray-100" }}
+            {% if form.password1.errors %}
+                <p class="text-red-500 text-sm mt-1">{{ form.password1.errors.0 }}</p>
+            {% endif %}
         </div>
 
-        <div>{{ form.password2|add_class:"w-full p-3 border rounded-lg dark:bg-gray-700 dark:text-gray-100" }}
-            {% if form.password2.errors %}<p class="text-red-500 text-sm mt-1">{{ form.password2.errors.0 }}</p>{% endif %}
+        <div>
+            {{ form.password2|add_class:"w-full p-3 border rounded-lg dark:bg-gray-700 dark:text-gray-100" }}
+            {% if form.password2.errors %}
+                <p class="text-red-500 text-sm mt-1">{{ form.password2.errors.0 }}</p>
+            {% endif %}
         </div>
 
-        <div>{{ form.profile_picture|add_class:"w-full p-2 border rounded-lg dark:bg-gray-700 dark:text-gray-100 cursor-pointer" }}
-            {% if form.profile_picture.errors %}<p class="text-red-500 text-sm mt-1">{{ form.profile_picture.errors.0 }}</p>{% endif %}
+        <div>
+            {{ form.profile_picture|add_class:"w-full p-2 border rounded-lg dark:bg-gray-700 dark:text-gray-100 cursor-pointer" }}
+            {% if form.profile_picture.errors %}
+                <p class="text-red-500 text-sm mt-1">{{ form.profile_picture.errors.0 }}</p>
+            {% endif %}
         </div>
 
         <button type="submit" class="bg-teal-500 hover:bg-teal-600 text-white py-3 rounded-lg font-semibold transition-colors duration-300">
@@ -51,29 +51,8 @@
     </form>
 
     <p class="text-center text-sm text-gray-500 dark:text-gray-300">
-        Already have an account? <a href="{% url 'login' %}" class="text-teal-500 dark:text-teal-400 font-bold hover:underline">Login</a>
+        Already have an account? 
+        <a href="{% url 'login' %}" class="text-teal-500 dark:text-teal-400 font-bold hover:underline">Login</a>
     </p>
 </div>
-
-<script>
-// Toggle Dark / Light Mode
-const themeToggleBtn = document.getElementById('theme-toggle');
-const themeIcon = document.getElementById('theme-icon');
-const htmlEl = document.documentElement;
-
-// Load saved theme from localStorage
-if(localStorage.getItem('theme') === 'dark') {
-    htmlEl.classList.add('dark');
-    themeIcon.textContent = '☀️';
-}
-
-themeToggleBtn.addEventListener('click', () => {
-    htmlEl.classList.toggle('dark');
-    const isDark = htmlEl.classList.contains('dark');
-    themeIcon.textContent = isDark ? '☀️' : '🌙';
-    localStorage.setItem('theme', isDark ? 'dark' : 'light');
-});
-</script>
-
-</body>
-</html>
+{% endblock %}

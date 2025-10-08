@@ -1,5 +1,7 @@
+from dataclasses import field
+from pyexpat import model
 from django import forms
-from .models import Task 
+from .models import Task , Comment
 from django.contrib.auth.forms import UserCreationForm
 from .models import CustomUser
 from . import models
@@ -54,4 +56,17 @@ class ProfileForm(forms.ModelForm):
         widgets={
             'username': forms.TextInput(attrs={'class': 'input-field'}),
             'email' : forms.EmailInput(attrs={'class': 'input-field'})
+        }
+        
+
+class CommentForm(forms.ModelForm):
+    class Meta:
+        model = Comment
+        fields = ["content"]
+        widgets = {
+            'content': forms.Textarea(attrs={
+                'rows': 2,
+                'placeholder': 'Add a comment...',
+                'class': 'w-full p-2 border rounded-lg dark:bg-gray-700 dark:text-gray-100'
+            })
         }

@@ -4,32 +4,75 @@
 {% block content %}
 <div class="max-w-3xl mx-auto my-12 bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-xl transition-all duration-500">
     <h1 class="text-3xl font-bold text-indigo-600 dark:text-indigo-400 mb-4">{{ task.title }}</h1>
-    
+
     <!-- Tags -->
     <div class="flex flex-wrap gap-2 mb-4">
         {% for tag in task.tags.all %}
-        <span class="px-3 py-1 bg-blue-200 dark:bg-blue-600 text-blue-800 dark:text-blue-100 text-xs rounded-full">
-            {{ tag.name }}
-        </span>
+            <span class="px-3 py-1 bg-blue-200 dark:bg-blue-600 text-blue-800 dark:text-blue-100 text-xs rounded-full">
+                {{ tag.name }}
+            </span>
         {% endfor %}
     </div>
 
+    <!-- Description -->
     <p class="text-gray-700 dark:text-gray-200 mb-4 text-justify">{{ task.description }}</p>
 
+    <!-- Created at -->
     <span class="text-xs text-gray-500 dark:text-gray-300 block mb-6">
         Created: {{ task.created_At|date:"M d, Y" }}
     </span>
 
-    <div class="flex gap-3">
-        <a href="{% url 'update_task' task.id %}" class="px-4 py-2 bg-yellow-400 hover:bg-yellow-500 text-white rounded font-semibold transition-all duration-300">
+    <!-- Task Actions -->
+    <div class="flex gap-3 mb-6">
+        <a href="{% url 'update_task' task.pk %}" class="px-4 py-2 bg-yellow-400 hover:bg-yellow-500 text-white rounded font-semibold transition-all duration-300">
             Edit
         </a>
-        <a href="{% url 'delete_task' task.id %}" class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded font-semibold transition-all duration-300">
+        <a href="{% url 'delete_task' task.pk %}" class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded font-semibold transition-all duration-300">
             Delete
         </a>
         <a href="{% url 'dashboard' %}" class="px-4 py-2 bg-gray-400 hover:bg-gray-500 text-white rounded font-semibold transition-all duration-300">
             Back
         </a>
     </div>
+
+    <!-- Like Form -->
+    <form method="POST" action="{% url 'toggle_like' task.pk %}" class="mb-4">
+        {% csrf_token %}
+        <button type="submit" class="text-teal-500 font-semibold">
+            ❤️ {{ task.likes.count }}
+        </button>
+    </form>
+
+    <!-- Comments -->
+    <div class="mt-4 mb-4" id="comments-container">
+        <h2 class="font-semibold mb-2">Comments</h2>
+        {% for comment in task.comments.all %}
+            <div class="border-b border-gray-200 dark:border-gray-700 py-2">
+                <p class="text-sm font-semibold">{{ comment.user.username }}</p>
+                <p class="text-gray-700 dark:text-gray-200 text-sm">{{ comment.content }}</p>
+            </div>
+        {% empty %}
+            <p class="text-gray-500 dark:text-gray-400 text-sm">No comments yet</p>
+        {% endfor %}
+    </div>
+
+    <!-- Add Comment Form -->
+    <form method="POST" action="{% url 'add_comment' task.pk %}" class="mt-2">
+        {% csrf_token %}
+        {{ comment_form.content }}
+        <button type="submit" class="bg-teal-500 hover:bg-teal-600 text-white py-1 px-3 rounded mt-1">
+            Comment
+        </button>
+    </form>
+
+    <!-- Display success messages -->
+    {% if messages %}
+        <div class="mt-4">
+            {% for message in messages %}
+                <p class="text-green-600 dark:text-green-400 text-sm">{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
 </div>
 {% endblock %}
